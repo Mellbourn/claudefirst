@@ -15,7 +15,7 @@ interface Cell {
   state: State;
 }
 
-function evaluate(guess: string, target: string): Cell[] {
+const evaluate = (guess: string, target: string): Cell[] => {
   const cells: Cell[] = guess.split('').map(letter => ({ letter, state: 'absent' as State }));
   const pool = target.split('');
 
@@ -38,26 +38,26 @@ function evaluate(guess: string, target: string): Cell[] {
   }
 
   return cells;
-}
+};
 
-function coloredCell(ch: string, state: State): string {
+const coloredCell = (ch: string, state: State): string => {
   switch (state) {
     case 'correct': return `${GREEN} ${ch.toUpperCase()} ${R}`;
     case 'present': return `${YELLOW} ${ch.toUpperCase()} ${R}`;
     case 'absent':  return `${GRAY} ${ch.toUpperCase()} ${R}`;
     default:        return `${DIM}[ ]${R}`;
   }
-}
+};
 
-function renderBoard(rows: Cell[][]): string {
+const renderBoard = (rows: Cell[][]): string => {
   return Array.from({ length: 6 }, (_, i) =>
     '  ' + (rows[i]
       ? rows[i].map(c => coloredCell(c.letter, c.state)).join('')
       : `${DIM}[ ][ ][ ][ ][ ]${R}`)
   ).join('\n');
-}
+};
 
-function renderKeyboard(states: Map<string, State>): string {
+const renderKeyboard = (states: Map<string, State>): string => {
   const layout = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
   return layout
     .map(row =>
@@ -69,18 +69,18 @@ function renderKeyboard(states: Map<string, State>): string {
       }).join(' ')
     )
     .join('\n');
-}
+};
 
-function mergeStates(states: Map<string, State>, cells: Cell[]): void {
+const mergeStates = (states: Map<string, State>, cells: Cell[]): void => {
   const rank: Record<State, number> = { correct: 3, present: 2, absent: 1, unused: 0 };
   for (const { letter, state } of cells) {
     if (rank[state] > rank[states.get(letter) ?? 'unused']) {
       states.set(letter, state);
     }
   }
-}
+};
 
-async function play(): Promise<void> {
+const play = async (): Promise<void> => {
   const target = WORDS[Math.floor(Math.random() * WORDS.length)];
   const guesses: Cell[][] = [];
   const letterStates = new Map<string, State>();
@@ -133,7 +133,7 @@ async function play(): Promise<void> {
   }
 
   rl.close();
-}
+};
 
 play().catch(err => {
   console.error(err);
